@@ -32,11 +32,27 @@ shorcut_speed = 0.050
 #requesting data to open and run QMF app
 #variables a solicitar para ejecutar el query en QMF
 username = robot.prompt(text="", title="Enter your username: ", default="user")
-password = robot.password(text="", title="Enter your password: ", default="password", mask="*")
+password = robot.password(text="", title="Enter your password: ", default="", mask="*")
 exchange_rate = robot.prompt(text="", title="Enter exchange rate for this month (MXN to USD): ", default="20.08")
 start_date = robot.prompt(text="", title="Enter a start date for data: ", default="20210901")
 end_date = robot.prompt(text="", title="Enter a end date for data: ", default="20210930")
 start_date_rejected = robot.prompt(text="", title="Ingresa la fecha de 3 meses antes para facturas rechazadas", default="20210601")
+if not all(value and value.strip() for value in (
+    username, password, exchange_rate, start_date, end_date, start_date_rejected
+)):
+    raise SystemExit("Operación cancelada o datos incompletos.")
+
+for value in (start_date, end_date, start_date_rejected):
+    if len(value) != 8 or not value.isdigit():
+        raise SystemExit("Usa fechas con formato AAAAMMDD.")
+    try:
+        datetime.datetime.strptime(value, "%Y%m%d")
+    except ValueError:
+        raise SystemExit("Fecha inválida.")
+
+if start_date > end_date:
+    raise SystemExit("La fecha inicial debe ser anterior o igual a la final.")
+
 today = datetime.datetime.now()
 saved_query_path = "C:\\path\\{:}".format(today.strftime("%Y\\%B\\raw\\filename_%d_%B_%Y.xlsx"))
 saved_query_rejected_path = "C:\\path\\{:}".format(today.strftime("%Y\\%B\\raw\\filename_%d_%B_%Y_rejected.xlsx"))
